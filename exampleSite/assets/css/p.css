@@ -1,0 +1,8 @@
+p {
+	color: red;
+	font-family: 'Open Sans',
+		/* put other font families that are clearly different */
+		'Comic Sans MS',
+		'Comic Sans',
+		cursive;
+}

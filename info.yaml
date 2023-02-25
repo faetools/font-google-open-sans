@@ -1,0 +1,7 @@
+name: font-google-open-sans
+version: 0.0.1
+repoType: HugoModule
+hugoModule:
+  type: font
+team: firestarters
+devToolVersion: 0.0.22
