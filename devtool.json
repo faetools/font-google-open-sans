@@ -1,0 +1,10 @@
+{
+	"devtoolVersion": "v0.0.0-20261228234330-be31e446fa1f",
+	"kind": "library",
+	"private": true,
+	"tools": {
+		"golangci-lint": "v2.16.0",
+		"govulncheck": "v1.11.0",
+		"pkgsite": "v0.8.0"
+	}
+}
