@@ -5,18 +5,6 @@
 .NOTPARALLEL:
 MAKEFLAGS += --no-print-directory
 
-CLEAN_FILES := cover.out
-
-# remove deletes files and directories: with rm, or with PowerShell on
-# Windows, which may have no rm.
-ifeq ($(OS),Windows_NT)
-empty :=
-comma := ,
-remove = powershell -NoProfile -Command "Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $(subst $(empty) $(empty),$(comma),$(strip $1)); exit 0"
-else
-remove = rm -rf $1
-endif
-
 # A tool built with an older Go than this module targets refuses to analyse it;
 # one that needs a newer Go gets it.
 TOOL_GO := $(shell go env GOVERSION)
@@ -32,72 +20,55 @@ endif
 PATH_SEP := $(if $(findstring ;,$(PATH)),;,:)
 export PATH := $(TOOL_BIN)$(PATH_SEP)$(PATH)
 
-.PHONY: all ci ready lint vet vuln test test-race cover format fix tidy deps generate verify doc tools clean
+.PHONY: all ci ready test fix fmt lint vet golden deps generate verify tools
 
-# ci, plus the checks that need the network.
-all: ci vuln
+# Everything there is to check.
+all: ci
 
 # ready, plus a stop on anything left unregenerated.
 ci: ready verify
 
-# After any code change. Needs no network beyond the module cache.
-ready: generate fix vet test-race
+# After any change. Needs the network only for modules and npm packages not cached yet.
+ready: generate fix fmt lint vet test
 
-lint:
-	golangci-lint run
-
-vet:
-	go vet ./...
-
-# Reads the vulnerability database, so it needs the network.
-vuln:
-	govulncheck ./...
-
+# Builds the example site, failing at the first warning or a page that differs from its golden output.
 test:
-	go test ./...
+	devtool hugo test
 
-test-race:
-	go test -race ./...
-
-cover:
-	go test -coverpkg=./... -coverprofile=cover.out ./...
-	go tool cover -func=cover.out
-
-format:
-	golangci-lint fmt
-
+# Rewrites what Hugo deprecated in the templates and configuration.
 fix:
-	go fix ./...
-	golangci-lint run --fix
+	devtool hugo fix
 
-tidy:
-	go mod tidy
-	go mod vendor
+# Formats the templates, keeping what they render.
+fmt:
+	devtool hugo fmt
 
+# Reports each partial and render hook without its contract.
+lint:
+	devtool hugo lint
+
+# Reports what in the templates Hugo finds only when it renders them.
+vet:
+	devtool hugo vet
+
+# After a change meant to change what the example site or a golden test renders: review the difference.
+golden:
+	devtool hugo golden
+
+# Moves every module to its latest version.
 deps:
-	go get -u -t ./...
-	$(MAKE) tidy
+	devtool hugo deps
 
-# Everything a tool writes: the files devtool owns, then the go:generate directives, some of which devtool writes.
+# The files devtool owns.
 generate:
 	devtool update
-	go generate ./...
 
 # For a runner that did not just regenerate: it reports through git, so your own uncommitted edits look like drift.
 verify: generate
 	git diff --exit-code
 
-# Serves this module's documentation on :8080, as pkg.go.dev will show it.
-doc:
-	pkgsite .
-
-# Installs what the targets above shell out to, into $(go env GOPATH)/bin.
+# Installs Hugo, gotmplfmt and devtool into $(go env GOPATH)/bin.
 tools:
-	go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
-	go install golang.org/x/vuln/cmd/govulncheck@latest
-	go install golang.org/x/pkgsite/cmd/pkgsite@latest
+	go install github.com/gohugoio/hugo@latest
+	go install github.com/gohugoio/gotmplfmt@latest
 	go install github.com/MarkRosemaker/devtool@latest
-
-# A fragment adds its own with CLEAN_FILES += dist.
-clean:
-	$(call remove,$(CLEAN_FILES))
