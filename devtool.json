@@ -1,9 +1,12 @@
 {
-	"devtoolVersion": "v0.0.0-20261231171411-6e3309401186",
-	"kind": "library",
+	"coverage": 100,
+	"devtoolVersion": "v0.0.0-20270101115247-675ea4940993",
+	"kind": "hugo",
 	"tools": {
-		"golangci-lint": "v2.16.0",
-		"govulncheck": "v1.11.0",
-		"pkgsite": "v0.8.0"
-	}
+		"gotmplfmt": "v0.5.0",
+		"hugo": "v0.173.1",
+		"sass": "v2.3.0",
+		"sass-migrator": "v2.7.0"
+	},
+	"googleFont": "Open Sans"
 }
