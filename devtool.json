@@ -1,7 +1,9 @@
 {
+	"description": "Hugo module that serves the font Open Sans from the site itself, in just the scripts each language needs.",
 	"coverage": 100,
 	"devtoolVersion": "v0.0.0-20270101115247-675ea4940993",
 	"kind": "hugo",
+	"reviewed": "2027-01-02T02:55:48Z",
 	"tools": {
 		"gotmplfmt": "v0.5.0",
 		"hugo": "v0.174.0",
